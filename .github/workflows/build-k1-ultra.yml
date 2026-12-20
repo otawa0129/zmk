@@ -29,7 +29,7 @@ jobs:
             west update
           fi
           west zephyr-export
-          west build -s app -p -b rtl8762gtu_kb -d app/build -- -DSHIELD=keychron_k1_ultra_ansi
+          west build -s app -p -b keychron -d app/build -- -DSHIELD=keychron_k1_ultra_ansi
 
       - name: Upload .bin artifact
         uses: actions/upload-artifact@v4
