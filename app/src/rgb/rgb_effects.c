@@ -875,14 +875,14 @@ bool rgb_run(effect_params_t *params) { return effect_time_calc(params, &runner)
 bool solid_color(effect_params_t *params) {
     RGB_MATRIX_USE_LIMITS(led_min, led_max);
 
-    RGB rgb = rgb_matrix_hsv_to_rgb(rgb_matrix_config.hsv);
     for (uint8_t i = led_min; i < led_max; i++) {
         RGB_MATRIX_TEST_LED_FLAGS();
-        zmk_rgb_matrix_set_color(i, rgb.r, rgb.g, rgb.b);
+        zmk_rgb_matrix_set_color(i, 0, 0, 0);
     }
     return zmk_rgb_matrix_check_finished_leds(led_max);
 }
 #endif
+
 
 extern void os_state_indicate();
 // #undef zmk_rgb_matrix_set_color_all
