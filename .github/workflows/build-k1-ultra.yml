@@ -1,0 +1,39 @@
+name: Build K1 Ultra ANSI
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: docker.io/zmkfirmware/zmk-build-arm:3.5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache west modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            modules/
+            zephyr/
+            bootloader/
+          key: west-rtl8762g-${{ hashFiles('app/west.yml') }}
+
+      - name: Initialize & Build
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          if [ ! -d zephyr ]; then
+            west init -l app
+            west update
+          fi
+          west zephyr-export
+          west build -s app -p -b rtl8762gtu_kb -d app/build -- -DSHIELD=keychron_k1_ultra_ansi
+
+      - name: Upload .bin artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: k1-ultra-ansi-firmware
+          path: app/build/zephyr/zmk.bin
+          if-no-files-found: error
