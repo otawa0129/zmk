@@ -360,18 +360,18 @@ void zmk_rgb_matrix_task(void) {
 void os_state_indicate(void);
 extern uint8_t fn_win_lock;
 uint8_t winlock_led_is_on(void);
+static uint8_t custom_ime_state = 0; // 0: IMEオフ(青), 1: IMEオン(赤)
+
+bool launcher_command_kb(uint8_t *data, uint8_t length) {
+    // PCから [0xA4, 0xFE, state] が届いたらIME状態を更新する（応答パケット不要）
+    if (data[0] == 0xA4 && data[1] == 0xFE) {
+        custom_ime_state = data[2] ? 1 : 0;
+        return true;
+    }
+    return false;
+}
+
 void zmk_rgb_matrix_indicators(void) {
-    // zmk_rgb_matrix_indicators_kb();
-    // if(keyboard_get_led_state()&0x02)
-    // {
-    //     if(CAPS_LOCK_INDEX!=0xff)
-    //     zmk_rgb_matrix_set_color(CAPS_LOCK_INDEX, 255, 255, 255);
-    // }
-    // if(keyboard_get_led_state()&0x01)
-    // {
-    //     if(NUM_LOCK_INDEX!=0xff)
-    //     zmk_rgb_matrix_set_color(NUM_LOCK_INDEX, 255, 255, 255);
-    // }
     os_state_indicate();
 #ifdef CONFIG_ENABLE_WIN_LOCK_INDICATOR
 
@@ -380,7 +380,20 @@ void zmk_rgb_matrix_indicators(void) {
             zmk_rgb_matrix_set_color(FN_WIN_LOCK_INDEX, 0, 0, 0);
     }
 #endif
+
+    // スペースバーのすぐ左(76)とすぐ右(78)をIME状態で上書き点灯
+    uint8_t val = rgb_matrix_config.hsv.v; // 現在のキーボード輝度設定に連動
+    if (custom_ime_state) {
+        // IMEオン：赤
+        zmk_rgb_matrix_set_color(76, val, 0, 0);
+        zmk_rgb_matrix_set_color(78, val, 0, 0);
+    } else {
+        // IMEオフ：青
+        zmk_rgb_matrix_set_color(76, 0, 0, val);
+        zmk_rgb_matrix_set_color(78, 0, 0, val);
+    }
 }
+
 bool zmk_rgb_matrix_indicators_advanced_kb(uint8_t led_min, uint8_t led_max) {
     // if(keyboard_get_led_state()&0x02)
     // {
